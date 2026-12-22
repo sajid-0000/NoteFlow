@@ -26,15 +26,19 @@ import os
 for name, block in (
     ("app/android/build.gradle.kts", """subprojects {
     plugins.withId("com.android.library") {
-        val ext = extensions.findByName("android")
-        ext?.javaClass?.methods?.firstOrNull { it.name == "setCompileSdk" && it.parameterCount == 1 }?.invoke(ext, 36)
+        val fix = {
+            val ext = extensions.findByName("android")
+            ext?.javaClass?.methods?.firstOrNull { it.name == "setCompileSdk" && it.parameterCount == 1 }?.invoke(ext, 36)
+        }
+        if (state.executed) { fix() } else { afterEvaluate { fix() } }
     }
 }
 
 """),
     ("app/android/build.gradle", """subprojects {
     plugins.withId("com.android.library") {
-        project.extensions.findByName("android")?.compileSdk = 36
+        def fix = { project.extensions.findByName("android")?.compileSdk = 36 }
+        if (project.state.executed) { fix() } else { project.afterEvaluate { fix() } }
     }
 }
 
