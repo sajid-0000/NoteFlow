@@ -18,6 +18,34 @@ if "android.permission.INTERNET" not in s:
 s = re.sub(r'android:label="[^"]*"', 'android:label="NoteFlow"', s, count=1)
 open(p, "w", encoding="utf-8").write(s)
 PY
+
+# Plugins such as file_picker are compiled against an older Android API than the
+# AndroidX libraries now require. Force every plugin module to compileSdk 36.
+python3 - <<'PY'
+import os
+for name, block in (
+    ("app/android/build.gradle.kts", """subprojects {
+    plugins.withId("com.android.library") {
+        val ext = extensions.findByName("android")
+        ext?.javaClass?.methods?.firstOrNull { it.name == "setCompileSdk" && it.parameterCount == 1 }?.invoke(ext, 36)
+    }
+}
+
+"""),
+    ("app/android/build.gradle", """subprojects {
+    plugins.withId("com.android.library") {
+        project.extensions.findByName("android")?.compileSdk = 36
+    }
+}
+
+"""),
+):
+    if os.path.exists(name):
+        src = open(name, encoding="utf-8").read()
+        open(name, "w", encoding="utf-8").write(block + src)
+        print("patched", name)
+        break
+PY
 cd app
 flutter pub get
 flutter build apk --release
