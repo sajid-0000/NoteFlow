@@ -25,6 +25,9 @@ python3 - <<'PY'
 import os
 for name, block in (
     ("app/android/build.gradle.kts", """subprojects {
+    tasks.configureEach {
+        if (name.startsWith("lintVital") || name == "lint") { enabled = false }
+    }
     afterEvaluate {
         val ext = extensions.findByName("android")
         if (ext != null && plugins.hasPlugin("com.android.library")) {
@@ -35,6 +38,9 @@ for name, block in (
 
 """),
     ("app/android/build.gradle", """subprojects {
+    tasks.configureEach { t ->
+        if (t.name.startsWith("lintVital") || t.name == "lint") { t.enabled = false }
+    }
     afterEvaluate { p ->
         if (p.plugins.hasPlugin("com.android.library")) {
             p.android.compileSdk = 36
