@@ -25,20 +25,20 @@ python3 - <<'PY'
 import os
 for name, block in (
     ("app/android/build.gradle.kts", """subprojects {
-    plugins.withId("com.android.library") {
-        val fix = {
-            val ext = extensions.findByName("android")
-            ext?.javaClass?.methods?.firstOrNull { it.name == "setCompileSdk" && it.parameterCount == 1 }?.invoke(ext, 36)
+    afterEvaluate {
+        val ext = extensions.findByName("android")
+        if (ext != null && plugins.hasPlugin("com.android.library")) {
+            ext.javaClass.methods.firstOrNull { it.name == "setCompileSdk" && it.parameterCount == 1 }?.invoke(ext, 36)
         }
-        if (state.executed) { fix() } else { afterEvaluate { fix() } }
     }
 }
 
 """),
     ("app/android/build.gradle", """subprojects {
-    plugins.withId("com.android.library") {
-        def fix = { project.extensions.findByName("android")?.compileSdk = 36 }
-        if (project.state.executed) { fix() } else { project.afterEvaluate { fix() } }
+    afterEvaluate { p ->
+        if (p.plugins.hasPlugin("com.android.library")) {
+            p.android.compileSdk = 36
+        }
     }
 }
 
