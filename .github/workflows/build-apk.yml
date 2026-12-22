@@ -1,0 +1,22 @@
+name: Build NoteFlow APK
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+      - run: bash tool/build.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: noteflow-apk
+          path: app/build/app/outputs/flutter-apk/app-release.apk

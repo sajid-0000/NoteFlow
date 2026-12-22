@@ -1,0 +1,22 @@
+name: noteflow
+description: NoteFlow - handwriting notebook and PDF annotator for Android phones and tablets
+publish_to: "none"
+version: 0.2.0+2
+
+environment:
+  sdk: ">=3.3.0 <4.0.0"
+
+dependencies:
+  flutter:
+    sdk: flutter
+  path_provider: ^2.1.4
+  file_picker: ^8.1.2
+  pdfx: ^2.9.0
+  pdf: ^3.11.1
+  printing: ^5.13.2
+  google_sign_in: ^6.2.2
+  googleapis: ^13.2.0
+  http: ^1.2.2
+
+flutter:
+  uses-material-design: true
