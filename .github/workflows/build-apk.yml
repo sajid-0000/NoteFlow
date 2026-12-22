@@ -3,6 +3,8 @@ on:
   workflow_dispatch:
   push:
     branches: [main]
+permissions:
+  contents: write
 jobs:
   apk:
     runs-on: ubuntu-latest
@@ -20,3 +22,11 @@ jobs:
         with:
           name: noteflow-apk
           path: app/build/app/outputs/flutter-apk/app-release.apk
+      - name: Publish APK as a release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-apk
+          name: NoteFlow APK (latest)
+          body: "Download NoteFlow.apk below and install it on your Android device."
+          files: app/build/app/outputs/flutter-apk/app-release.apk
+          make_latest: true
